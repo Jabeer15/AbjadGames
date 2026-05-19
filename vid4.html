@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Техника письма | AbjadBOOKS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #fafafa; color: #0a0a0a; }
+        .orange-accent { color: #ff6600; }
+        .arabic-font { font-family: 'Amiri', serif; }
+        .video-container {
+            box-shadow: 0 25px 50px -15px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+<header class="bg-black text-white sticky top-0 z-50 border-b border-zinc-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <div class="text-xl font-bold tracking-tighter">
+                Abjad<span class="text-orange-500">BOOKS</span>
+            </div>
+            <nav class="hidden md:flex space-x-7 text-xs font-medium uppercase tracking-widest">
+                <a href="index.html" class="hover:text-orange-500 transition">Главная</a>
+                <a href="index.html#books" class="hover:text-orange-500 transition">Книги</a>
+                <a href="vid.html" class="text-orange-500 transition">Видеоиллюстрации</a>
+                <a href="product.html" class="hover:text-orange-500 transition">Продукция</a>
+                <a href="shops.html" class="hover:text-orange-500 transition">Где купить?</a>
+                <a href="contact.html" class="hover:text-orange-500 transition">Контакты</a>
+            </nav>
+            <button id="menuBtn" class="md:hidden text-white">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden bg-black border-t border-zinc-800">
+        <nav class="flex flex-col py-2 text-xs font-medium uppercase tracking-widest">
+            <a href="index.html" class="px-6 py-3 hover:bg-zinc-900 hover:text-orange-500">Главная</a>
+            <a href="index.html#books" class="px-6 py-3 hover:bg-zinc-900 hover:text-orange-500">Книги</a>
+            <a href="vid.html" class="px-6 py-3 text-orange-500">Видеоиллюстрации</a>
+            <a href="product.html" class="px-6 py-3 hover:bg-zinc-900 hover:text-orange-500">Продукция</a>
+            <a href="shops.html" class="px-6 py-3 hover:bg-zinc-900 hover:text-orange-500">Где купить?</a>
+            <a href="contact.html" class="px-6 py-3 hover:bg-zinc-900 hover:text-orange-500">Контакты</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-4xl mx-auto px-4 py-8 md:py-10">
+    <a href="vid3.html" class="inline-flex items-center mb-6 text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-orange-500 transition">
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Назад к алфавиту
+    </a>
+
+    <div class="video-container bg-white rounded-3xl overflow-hidden border border-gray-100">
+        <div class="bg-black aspect-video">
+            <iframe id="letterPlayer" class="w-full h-full" src="" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+        </div>
+        <div class="p-6 md:p-8 text-center border-t border-gray-100">
+            <div class="text-orange-500 text-[10px] font-bold uppercase tracking-[0.3em] mb-3">Демонстрация написания</div>
+            <h2 class="text-2xl font-bold flex items-center justify-center gap-3">
+                <span>Буква</span>
+                <span id="letterDisplay" class="arabic-font text-4xl text-black"></span>
+            </h2>
+        </div>
+    </div>
+</main>
+
+<footer class="bg-black text-white py-10 mt-10">
+    <div class="max-w-7xl mx-auto px-4 text-center">
+        <div class="text-xl font-bold tracking-tighter mb-3">Abjad<span class="orange-accent">BOOKS</span></div>
+        <div class="text-[10px] text-zinc-600 uppercase tracking-[0.3em]">&copy; 2026 AbjadBOOKS</div>
+    </div>
+</footer>
+
+<script>
+    const lettersData = {
+        "ا": "https://kinescope.io/np2DhBhbbaG13QBt4i8C2z",
+        "ب": "https://kinescope.io/f84BSLyxLvC2zG9zHsrH6P",
+        "ت": "https://kinescope.io/4ZXTRnWPYd7tFsyGg1tM3t",
+        "ث": "https://kinescope.io/4XhutcmaAVJc4nRWnXfjp7",
+        "ج": "https://kinescope.io/3y9AH2DU1NeRfHK72Woj95",
+        "ح": "https://kinescope.io/v8CQoBwXLaJ3rbjLAAdnr6",
+        "خ": "https://kinescope.io/k4obNcqVQddRhb2XJuNyoX",
+        "د": "https://kinescope.io/2QDaxgdapx7apGpXZUkD3C",
+        "ذ": "https://kinescope.io/81JCnf7QSMFZ7QJMYJHMcd",
+        "ر": "https://kinescope.io/a6R78v4AYm8tvx8q2tM9W5",
+        "ز": "https://kinescope.io/fpnEdWFp4enQyF2cvdfMYs",
+        "س": "https://kinescope.io/mFf5ZtT2UvRPhGN8tmT5iQ",
+        "ش": "https://kinescope.io/v4qoEhP7pnxNZNYVLnXTcD",
+        "ص": "https://kinescope.io/vaZX7kKFkRo4V4vqsJVA8z",
+        "ض": "https://kinescope.io/bqbAr7F3bcN6QEgpjU7u1b",
+        "ط": "https://kinescope.io/d5MfaT6b1g2A8GzG3fGbXo",
+        "ظ": "https://kinescope.io/6wG3x5iFrtUWu5jgSc7Sj1",
+        "ع": "https://kinescope.io/9K9WerknugMjwGGSLxWEtW",
+        "غ": "https://kinescope.io/vaqFK64QjdqMjL5DSHtBeh",
+        "ف": "https://kinescope.io/iigGXjNHugGiwUoGcStBex",
+        "ق": "https://kinescope.io/93xhP6nPBcqyL2fJJZE5cZ",
+        "ك": "https://kinescope.io/bq7h2Fyb7fZHyQXa33NSZe",
+        "ل": "https://kinescope.io/adkHmGJsvNU7iq8iuR5z1Q",
+        "م": "https://kinescope.io/7jupLDYeanJJnQeCaTKPmi",
+        "ن": "https://kinescope.io/c1CxU2RM14KRxr9BT18NXD",
+        "و": "https://kinescope.io/nkCm8MS4cey7SPAobDTZMU",
+        "ه": "https://kinescope.io/126T4FL7US3bqHnqxgF46w",
+        "ة": "https://kinescope.io/6PnMrNt5EymDtD7YGfJusb",
+        "لا": "https://kinescope.io/py2Qz3GrFq8zwxJcZwXAEV",
+        "ء": "https://kinescope.io/akRaKLUmr23yAYXMDPH1TA",
+        "ئ": "https://kinescope.io/0h4fgsMLi7LJPgBjkCJBHi",
+        "ؤ": "https://kinescope.io/pK5mJChqvd71TB8nE2orDD",
+        "ي": "https://kinescope.io/mLSvZxff2gpTqodiZQtQhp"
+    };
+
+    window.onload = function() {
+        const params = new URLSearchParams(window.location.search);
+        const char = params.get('char');
+        const player = document.getElementById('letterPlayer');
+        const display = document.getElementById('letterDisplay');
+
+        if (char && lettersData[char]) {
+            display.innerText = char;
+            player.src = lettersData[char];
+        } else if (char) {
+            display.innerText = char;
+        } else {
+            window.location.href = 'vid3.html';
+        }
+    };
+
+    document.getElementById('menuBtn').addEventListener('click', function () {
+        document.getElementById('mobileMenu').classList.toggle('hidden');
+    });
+</script>
+</body>
+</html>

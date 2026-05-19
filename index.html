@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AbjadBOOKS — Авторские книги для детей и взрослых</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            overflow-x: hidden;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fafafa;
+            color: #0a0a0a;
+            scroll-behavior: smooth;
+        }
+        .orange-accent { color: #ff6600; }
+        .bg-orange-accent { background-color: #ff6600; }
+        .arabic-font { font-family: 'Amiri', serif; }
+
+        .book-shadow {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.12);
+        }
+
+        .pdf-card {
+            border: 1.5px solid #e5e7eb;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #fafafa 0%, #ffffff 100%);
+        }
+        .pdf-card:hover {
+            border-color: #ff6600;
+            background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%);
+            transform: translateY(-3px);
+        }
+
+        .book-image-wrapper {
+            position: relative;
+            overflow: hidden;
+        }
+        .book-image-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.4));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .group:hover .book-image-wrapper::after {
+            opacity: 1;
+        }
+
+        .hero-decoration {
+            position: absolute;
+            font-family: 'Amiri', serif;
+            color: #ff6600;
+            opacity: 0.06;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .review-card {
+            transition: all 0.3s ease;
+        }
+        .review-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Шапка -->
+    <header class="bg-black text-white sticky top-0 z-50 border-b border-zinc-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="text-xl font-bold tracking-tighter">
+                    Abjad<span class="text-orange-500">BOOKS</span>
+                </div>
+                <nav class="hidden md:flex space-x-7 text-xs font-medium uppercase tracking-widest">
+                    <a href="index.html" class="text-orange-500 transition">Главная</a>
+                    <a href="index.html#books" class="hover:text-orange-500 transition">Книги</a>
+                    <a href="vid.html" class="hover:text-orange-500 transition">Видеоиллюстрации</a>
+                    <a href="product.html" class="hover:text-orange-500 transition">Продукция</a>
+                    <a href="shops.html" class="hover:text-orange-500 transition">Где купить?</a>
+                    <a href="contact.html" class="hover:text-orange-500 transition">Контакты</a>
+                </nav>
+                <button id="menuBtn" class="md:hidden text-white">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobileMenu" class="hidden md:hidden bg-black border-t border-zinc-800">
+            <nav class="flex flex-col py-2 text-xs font-medium uppercase tracking-widest">
+                <a href="index.html" class="px-6 py-3 text-orange-500">Главная</a>
+                <a href="index.html#books" class="px-6 py-3 hover:bg-zinc-900 hover:text-orange-500">Книги</a>
+                <a href="vid.html" class="px-6 py-3 hover:bg-zinc-900 hover:text-orange-500">Видеоиллюстрации</a>
+                <a href="product.html" class="px-6 py-3 hover:bg-zinc-900 hover:text-orange-500">Продукция</a>
+                <a href="shops.html" class="px-6 py-3 hover:bg-zinc-900 hover:text-orange-500">Где купить?</a>
+                <a href="contact.html" class="px-6 py-3 hover:bg-zinc-900 hover:text-orange-500">Контакты</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Герой -->
+    <section class="relative py-16 md:py-20 bg-white overflow-hidden">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-50 border border-orange-100 mb-6">
+                <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+                <span class="text-[10px] font-semibold uppercase tracking-[0.25em] text-orange-600">Авторские книги</span>
+            </div>
+            <h1 class="text-5xl md:text-7xl font-extrabold mb-5 tracking-tighter text-black leading-none">
+                Abjad<span class="text-orange-500">BOOKS</span>
+            </h1>
+            <p class="text-base md:text-lg text-gray-600 max-w-xl mx-auto leading-relaxed">
+                Книги для обучения чтению священного Корана и письму на арабском языке
+            </p>
+        </div>
+    </section>
+
+    <!-- Книги -->
+    <section id="books" class="py-14 md:py-16 bg-gradient-to-b from-white to-gray-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <div class="text-[10px] font-bold uppercase tracking-[0.3em] text-orange-500 mb-2">Наши книги</div>
+                <h2 class="text-3xl md:text-4xl font-bold tracking-tight">Откройте для себя</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 md:gap-10">
+                <!-- Книга 1 -->
+                <div class="group">
+                    <div class="book-image-wrapper rounded-3xl book-shadow mb-5 aspect-[4/5] bg-gray-200">
+                        <img src="images/Cht.jpg" alt="Чтение" class="w-full h-full object-cover transition duration-700 group-hover:scale-110" onerror="this.src='https://placehold.co/600x800?text=Чтение'">
+                    </div>
+                    <div class="px-2">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-orange-500">Книга 01</span>
+                            <span class="h-px flex-1 bg-gray-200"></span>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2 text-black">Чтение</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            Различные задания и сочетание учебного текста с видеоуроками помогут детям и взрослым легко и быстро научиться читать Священный Коран.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Книга 2 -->
+                <div class="group">
+                    <div class="book-image-wrapper rounded-3xl book-shadow mb-5 aspect-[4/5] bg-gray-200">
+                        <img src="images/Pro.jpg" alt="Арабская пропись" class="w-full h-full object-cover transition duration-700 group-hover:scale-110" onerror="this.src='https://placehold.co/600x800?text=Пропись'">
+                    </div>
+                    <div class="px-2">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-orange-500">Книга 02</span>
+                            <span class="h-px flex-1 bg-gray-200"></span>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2 text-black">Арабская пропись</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            Книга «Арабская пропись» предназначена для обучения детей и взрослых арабской письменности в стиле «насх».
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Подробное описание и PDF -->
+    <section class="py-14 md:py-16 bg-gray-50">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+
+            <!-- Блок 1: Чтение -->
+            <div class="bg-white rounded-3xl p-6 md:p-10 border border-gray-100">
+                <div class="grid md:grid-cols-5 gap-6 md:gap-8 items-center">
+                    <div class="md:col-span-3 order-2 md:order-1">
+                        <div class="text-[10px] font-bold uppercase tracking-[0.3em] text-orange-500 mb-2">Подробнее · 01</div>
+                        <h4 class="text-2xl font-bold mb-3 text-black">Чтение</h4>
+                        <p class="text-sm text-gray-700 leading-relaxed">
+                            Книга, в которой каждый урок — это новый шаг к умению читать Священный Коран, а каждое задание — как маленькая игра: соединить, расставить или найти буквы, добавить точки. От простых букв и слов к предложениям — книга поведет вас шаг за шагом, превращая сложное в увлекательное.
+                        </p>
+                    </div>
+                    <div class="md:col-span-2 order-1 md:order-2">
+                        <a href="Chtenie2.pdf" target="_blank" class="block">
+                            <div class="pdf-card rounded-2xl p-6 flex flex-col items-center justify-center h-44 cursor-pointer text-center">
+                                <svg class="w-9 h-9 text-orange-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                </svg>
+                                <span class="text-xs font-bold uppercase tracking-widest text-black">Фрагмент PDF</span>
+                                <span class="text-[10px] text-gray-500 mt-1">Нажмите для просмотра</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок 2: Пропись -->
+            <div class="bg-white rounded-3xl p-6 md:p-10 border border-gray-100">
+                <div class="grid md:grid-cols-5 gap-6 md:gap-8 items-center">
+                    <div class="md:col-span-2 order-1">
+                        <a href="Propisi.pdf" target="_blank" class="block">
+                            <div class="pdf-card rounded-2xl p-6 flex flex-col items-center justify-center h-44 cursor-pointer text-center">
+                                <svg class="w-9 h-9 text-orange-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                </svg>
+                                <span class="text-xs font-bold uppercase tracking-widest text-black">Фрагмент PDF</span>
+                                <span class="text-[10px] text-gray-500 mt-1">Нажмите для просмотра</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="md:col-span-3 order-2">
+                        <div class="text-[10px] font-bold uppercase tracking-[0.3em] text-orange-500 mb-2">Подробнее · 02</div>
+                        <h4 class="text-2xl font-bold mb-3 text-black">Арабская пропись</h4>
+                        <p class="text-sm text-gray-700 leading-relaxed">
+                            Книга для лёгкого и уверенного овладения арабской письменностью в классическом стиле насх. Каждая буква — в четырёх формах, с упражнениями на настоящих арабских словах. Обучение сопровождается видеоиллюстрациями. В завершении — особый раздел: отрывки из хадисов Пророка ﷺ для обведения и переписывания от руки.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Отзывы -->
+    <section class="py-14 md:py-16 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <div class="text-[10px] font-bold uppercase tracking-[0.3em] text-orange-500 mb-2">Что говорят</div>
+                <h2 class="text-3xl md:text-4xl font-bold tracking-tight">Отзывы</h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-5">
+                <div class="review-card bg-gray-50 p-6 rounded-2xl border border-gray-100">
+                    <div class="text-orange-500 mb-3 text-sm tracking-widest">★★★★★</div>
+                    <p class="text-sm text-gray-700 mb-5 leading-relaxed italic">«Эффективное пособие с аудиоуроками по QR-кодам и прописями. Позволяет быстро научиться читать даже самостоятельно. Рекомендую как учитель!»</p>
+                    <div class="flex items-center gap-3 pt-4 border-t border-gray-200">
+                        <div class="w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold text-sm">М</div>
+                        <div>
+                            <div class="font-bold text-sm text-black">Мухаммадкади</div>
+                            <div class="text-[10px] uppercase tracking-widest text-gray-500">Преподаватель</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="review-card bg-gray-50 p-6 rounded-2xl border border-gray-100">
+                    <div class="text-orange-500 mb-3 text-sm tracking-widest">★★★★★</div>
+                    <p class="text-sm text-gray-700 mb-5 leading-relaxed italic">«Идеально для дошкольников: материал подается дозированно, без путаницы в огласовках. Намного доступнее классических учебников. Проверено годом практики!»</p>
+                    <div class="flex items-center gap-3 pt-4 border-t border-gray-200">
+                        <div class="w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold text-sm">А</div>
+                        <div>
+                            <div class="font-bold text-sm text-black">Ажав</div>
+                            <div class="text-[10px] uppercase tracking-widest text-gray-500">Преподаватель</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="review-card bg-gray-50 p-6 rounded-2xl border border-gray-100">
+                    <div class="text-orange-500 mb-3 text-sm tracking-widest">★★★★★</div>
+                    <p class="text-sm text-gray-700 mb-5 leading-relaxed italic">«Гибкая методика для любого возраста — от малышей до подростков. Логичная система обучения без скуки и зубрежки создает прочную базу для языка.»</p>
+                    <div class="flex items-center gap-3 pt-4 border-t border-gray-200">
+                        <div class="w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold text-sm">Ш</div>
+                        <div>
+                            <div class="font-bold text-sm text-black">Шарифа</div>
+                            <div class="text-[10px] uppercase tracking-widest text-gray-500">Методист</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA блок -->
+    <section class="py-12 bg-gray-50">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-black text-white rounded-3xl p-8 md:p-12 text-center relative overflow-hidden">
+                <span class="hero-decoration arabic-font text-[15rem] -top-16 -right-10 text-white" style="opacity:0.04">ق</span>
+                <div class="relative">
+                    <h3 class="text-2xl md:text-3xl font-bold mb-3">Готовы начать обучение?</h3>
+                    <p class="text-zinc-400 text-sm mb-6 max-w-md mx-auto">Найдите ближайший магазин или свяжитесь с нами напрямую</p>
+                    <div class="flex flex-wrap gap-3 justify-center">
+                        <a href="shops.html" class="px-6 py-3 bg-orange-500 hover:bg-orange-600 transition text-white text-xs font-bold uppercase tracking-widest rounded-full">Где купить</a>
+                        <a href="contact.html" class="px-6 py-3 bg-zinc-800 hover:bg-zinc-700 transition text-white text-xs font-bold uppercase tracking-widest rounded-full">Связаться</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Подвал -->
+    <footer class="bg-black text-white py-10">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="text-xl font-bold tracking-tighter mb-3">Abjad<span class="orange-accent">BOOKS</span></div>
+            <div class="text-[10px] text-zinc-600 uppercase tracking-[0.3em]">&copy; 2026 AbjadBOOKS</div>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('menuBtn').addEventListener('click', function () {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>

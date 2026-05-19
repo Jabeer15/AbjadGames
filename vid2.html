@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок | AbjadBOOKS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #fafafa; }
+        .orange-accent { color: #ff6600; }
+        .active-lesson {
+            border-left: 3px solid #ff6600;
+            background-color: #fff7ed;
+            color: #ff6600;
+            font-weight: 600;
+        }
+        .playlist-item {
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .playlist-item:hover:not(.active-lesson) {
+            background-color: #ffffff;
+            border-left-color: #fed7aa;
+        }
+        /* Скроллбар плейлиста */
+        .playlist-scroll::-webkit-scrollbar { width: 4px; }
+        .playlist-scroll::-webkit-scrollbar-track { background: transparent; }
+        .playlist-scroll::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
+        .playlist-scroll::-webkit-scrollbar-thumb:hover { background: #ff6600; }
+    </style>
+</head>
+<body class="antialiased">
+
+<header class="bg-black text-white sticky top-0 z-50 border-b border-zinc-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <div class="text-xl font-bold tracking-tighter">
+                Abjad<span class="text-orange-500">BOOKS</span>
+            </div>
+            <nav class="hidden md:flex space-x-7 text-xs font-medium uppercase tracking-widest">
+                <a href="index.html" class="hover:text-orange-500 transition">Главная</a>
+                <a href="index.html#books" class="hover:text-orange-500 transition">Книги</a>
+                <a href="vid.html" class="text-orange-500 transition">Видеоиллюстрации</a>
+                <a href="product.html" class="hover:text-orange-500 transition">Продукция</a>
+                <a href="shops.html" class="hover:text-orange-500 transition">Где купить?</a>
+                <a href="contact.html" class="hover:text-orange-500 transition">Контакты</a>
+            </nav>
+            <button id="menuBtn" class="md:hidden text-white">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden bg-black border-t border-zinc-800">
+        <nav class="flex flex-col py-2 text-xs font-medium uppercase tracking-widest">
+            <a href="index.html" class="px-6 py-3 hover:bg-zinc-900 hover:text-orange-500">Главная</a>
+            <a href="index.html#books" class="px-6 py-3 hover:bg-zinc-900 hover:text-orange-500">Книги</a>
+            <a href="vid.html" class="px-6 py-3 text-orange-500">Видеоиллюстрации</a>
+            <a href="product.html" class="px-6 py-3 hover:bg-zinc-900 hover:text-orange-500">Продукция</a>
+            <a href="shops.html" class="px-6 py-3 hover:bg-zinc-900 hover:text-orange-500">Где купить?</a>
+            <a href="contact.html" class="px-6 py-3 hover:bg-zinc-900 hover:text-orange-500">Контакты</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-8 md:py-10">
+    <a href="vid1.html" class="inline-flex items-center mb-6 text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-orange-500 transition">
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Назад к урокам
+    </a>
+
+    <div class="flex flex-col lg:flex-row bg-white rounded-3xl overflow-hidden shadow-xl border border-gray-100">
+
+        <div class="flex-[2.5]">
+            <div class="aspect-video bg-zinc-900">
+                <iframe id="videoPlayer" class="w-full h-full" src="" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="p-6 md:p-8 border-t border-gray-100">
+                <div id="lessonNum" class="text-orange-500 text-[10px] font-bold uppercase tracking-[0.3em] mb-1.5"></div>
+                <h2 id="videoTitle" class="text-xl md:text-2xl font-bold">Загрузка...</h2>
+            </div>
+        </div>
+
+        <div class="flex-1 bg-gray-50 border-t lg:border-t-0 lg:border-l border-gray-100 flex flex-col">
+            <div class="p-5 bg-white font-bold text-[10px] uppercase tracking-[0.3em] text-gray-500 border-b border-gray-100">
+                Части урока
+            </div>
+            <div id="playlist" class="playlist-scroll overflow-y-auto" style="max-height: 500px;"></div>
+        </div>
+
+    </div>
+</main>
+
+<script>
+const lessonsData = {
+    "1": [
+        {title: "1.1", link: "https://kinescope.io/pNk2VxVZ7KwWjFZ96vWdBA"},
+        {title: "1.7", link: "https://kinescope.io/nJp86ErVmi9Evr5qN6WEcb"},
+        {title: "1.8", link: "https://kinescope.io/wiWNW37rM9WHxQZjngduEZ"}
+    ],
+    "2": [
+        {title: "2.1", link: "https://kinescope.io/rgzvg1knh61uD1wZKBhtK5"},
+        {title: "2.7", link: "https://kinescope.io/i5YnVXmRjXtDXPCKFxaD7D"},
+        {title: "2.8", link: "https://kinescope.io/9R9BcpK1vJtMfkv4myPYSp"}
+    ],
+    "3": [
+        {title: "3.1", link: "https://kinescope.io/jLe1o5xuffo5USG7P9XmYu"},
+        {title: "3.7", link: "https://kinescope.io/fiQUzVZV8aQ29QeZKBaBvU"},
+        {title: "3.8", link: "https://kinescope.io/38EG4kXjT9XCJFTQz2kVd7"}
+    ],
+    "4": [
+        {title: "4.1", link: "https://kinescope.io/wKY2nsjAcJRM592cgouZja"},
+        {title: "4.7", link: "https://kinescope.io/bKWGS4Dtsy4gQ6LPdwGscF"},
+        {title: "4.8", link: "https://kinescope.io/rVA7675S2LvpcPKH9ATMzt"}
+    ],
+    "5": [
+        {title: "5.1", link: "https://kinescope.io/e1BoznGXiERiQVmBzVavHR"},
+        {title: "5.7", link: "https://kinescope.io/n73Jesqf2sLci4bu3v5Fks"},
+        {title: "5.8", link: "https://kinescope.io/4g9R3DKmYNCXqnSPP1Z8v8"}
+    ],
+    "6": [
+        {title: "6.1", link: "https://kinescope.io/9GCw2FZtXXDiRjH3oWfGiz"},
+        {title: "6.7", link: "https://kinescope.io/cVHdRGeQfhu8PuYjvMhEwT"},
+        {title: "6.8", link: "https://kinescope.io/7w535dfu7KFVGzSTBe4aNn"}
+    ],
+    "7": [
+        {title: "7.1", link: "https://kinescope.io/x8YaifMc8DGn9pgYoLJuo6"},
+        {title: "7.6", link: "https://kinescope.io/eQKju9Ms6F3dDRe3uYdFYS"},
+        {title: "7.7", link: "https://kinescope.io/2UT3tSYrxLgRJ9YjvJNhv8"},
+        {title: "7.9", link: "https://kinescope.io/hyoZBzzUFtS8uPbvnqzZ8V"},
+        {title: "7.11", link: "https://kinescope.io/3EvH21F6Ykh2W26EdDzJRb"}
+    ],
+    "8": [
+        {title: "8.1", link: "https://kinescope.io/eqsS3dm9Jia1CkkGT4Bvg7"},
+        {title: "8.2", link: "https://kinescope.io/g34vCzhA4FMriwUUnxmQh3"},
+        {title: "8.3", link: "https://kinescope.io/hhjpKgp9fJxks8xv7TnhKE"},
+        {title: "8.4", link: "https://kinescope.io/iX5NBs23naLaq4ugMHxKu7"},
+        {title: "8.5", link: "https://kinescope.io/gWjQ7CW1JQmgzMwaVAGCN7"},
+        {title: "8.6", link: "https://kinescope.io/9kfpwN8dFYSr4Fgv2FvnQ4"},
+        {title: "8.7", link: "https://kinescope.io/qabMKTBqgyt1whDsVRLdHR"},
+        {title: "8.8", link: "https://kinescope.io/vPg96sLy6s5UM9zNcAtRwz"},
+        {title: "8.9", link: "https://kinescope.io/9Ep6GBy3dh1cqdmhbJBP5x"},
+        {title: "8.10", link: "https://kinescope.io/dGxt5xEEroYbV5Jry7wLSz"},
+        {title: "8.11", link: "https://kinescope.io/knt2dbS6Z9vTJbo4QHB31J"},
+        {title: "8.12", link: "https://kinescope.io/2stH7XFpAj48ZVCSX7yjPc"},
+        {title: "8.13", link: "https://kinescope.io/oJVysp7eDsW8gXXjdMm6sU"},
+        {title: "8.14", link: "https://kinescope.io/pfbCoWuZYsnrXCdLstpPTi"},
+        {title: "8.17", link: "https://kinescope.io/3gtYWT6bsegRJiXcMQYLAy"}
+    ],
+    "9": [
+        {title: "9.1", link: "https://kinescope.io/wjxrdhwq3JvcawB35vP9nF"},
+        {title: "9.2", link: "https://kinescope.io/f12zeyGEYQui9RP6EhK4b9"},
+        {title: "9.3", link: "https://kinescope.io/qbhCatHqQTduqv6NvkcpMF"},
+        {title: "9.4", link: "https://kinescope.io/eUG424Hjn2s86pZpDZnEc9"},
+        {title: "9.5", link: "https://kinescope.io/ksrezz6Lf7ve6eai66aB1D"},
+        {title: "9.6", link: "https://kinescope.io/syannZoWi7HPi2eL5NCNNJ"},
+        {title: "9.7", link: "https://kinescope.io/4vHuBDsAoi9oKmcmAFdEZ8"},
+        {title: "9.8", link: "https://kinescope.io/iCpZNC5ZhvERqqbEHu8i7X"},
+        {title: "9.9", link: "https://kinescope.io/bDmGiJxwGQ6rpbtaM85iwC"},
+        {title: "9.10", link: "https://kinescope.io/8zqBMRRqGH2NBu7G9tpDeK"},
+        {title: "9.11", link: "https://kinescope.io/eQ2s7dUxzPtXKR3Gu2PEYm"},
+        {title: "9.12", link: "https://kinescope.io/7RMysQ46Y9a8E388yyQvtq"},
+        {title: "9.13", link: "https://kinescope.io/ng3yS7YhqQMtwQ1fEXgDdR"},
+        {title: "9.14", link: "https://kinescope.io/4vr6x974egVbrRPtegzFDw"},
+        {title: "9.16", link: "https://kinescope.io/kK3WSVf5DzcKuDZiQJCJVX"}
+    ],
+    "10": [
+        {title: "10.1", link: "https://kinescope.io/nLNfmMfuyC5XYKDRpCCKY2"},
+        {title: "10.2", link: "https://kinescope.io/tWH8U3vxhEuGyNVkrmgD9h"},
+        {title: "10.3", link: "https://kinescope.io/epevBi6Tw67Fz65iSPXNi5"},
+        {title: "10.4", link: "https://kinescope.io/4xxtBVKKwwfZcVUq81Vr7c"}
+    ],
+    "11": [
+        {title: "11.1", link: "https://kinescope.io/iycwniQ88b7wwEBTJ7vb2V"},
+        {title: "11.2", link: "https://kinescope.io/998ZGBg6vPF7wwNfHHWUh8"},
+        {title: "11.3", link: "https://kinescope.io/gzg7JmAahT5YaomTgEKpSQ"}
+    ],
+    "12": [
+        {title: "12.2", link: "https://kinescope.io/7ekjq5CVet8iP6o2FzCoDR"},
+        {title: "12.4", link: "https://kinescope.io/6Ubwa6tiTkhUrAcPdsvPzU"},
+        {title: "12.6", link: "https://kinescope.io/xv4hw13Ur3RpnGxjPr3PR3"},
+        {title: "12.8", link: "https://kinescope.io/mBsZXgzHPwqFAbt63ZW7YE"},
+        {title: "12.10", link: "https://kinescope.io/qjTqZUaSkBEnMP7HXnehXp"},
+        {title: "12.12", link: "https://kinescope.io/b4E8gXjieUHofMHj8jooSY"},
+        {title: "12.14", link: "https://kinescope.io/93BVEXsugrWHERsBWXi3PY"},
+        {title: "12.16", link: "https://kinescope.io/pzD7pEx3ujc5EDkzTiXrYg"},
+        {title: "12.17", link: "https://kinescope.io/xa3taHqDDypNWeqpuE5tJY"}
+    ],
+    "13": [
+        {title: "13.1", link: "https://kinescope.io/3aX3VPC5HuhAihSmdFTDBx"},
+        {title: "13.2", link: "https://kinescope.io/0nPN5pa7EiPnFP7Vi2QqVS"},
+        {title: "13.3", link: "https://kinescope.io/unR1daSSMQC87Aw91ZukGF"},
+        {title: "13.6", link: "https://kinescope.io/jqQB19pK3cJDvzJpevbbS2"}
+    ],
+    "14": [
+        {title: "14.2", link: "https://kinescope.io/gwSPqXHBXwwJF4ewry73zU"},
+        {title: "14.3", link: "https://kinescope.io/rxN487fGGhjRKLvERAgUtZ"}
+    ],
+    "15": [
+        {title: "15.1", link: "https://kinescope.io/jNHzRULLfYoDnayuoZ1v8F"},
+        {title: "15.2", link: "https://kinescope.io/2L62kxU8UsVrG1DdQeX6m8"},
+        {title: "15.3", link: "https://kinescope.io/5bBZkNhgX63ZXu7c4nnkD7"},
+        {title: "15.4", link: "https://kinescope.io/nAHetWqh1ad1g53Z4ghN1E"},
+        {title: "15.5", link: "https://kinescope.io/tXAEndecN8kxtQ4LSoRvGw"},
+        {title: "Остановки", link: "https://kinescope.io/pv8o5JvYNNYDbHKuCHzPYg"},
+        {title: "Буквенные сочетания", link: "https://kinescope.io/aiBuQvSwFbeeEc1XJpWThb"}
+    ]
+};
+
+document.addEventListener("DOMContentLoaded", function () {
+    const params = new URLSearchParams(window.location.search);
+    const lessonId = params.get("lesson") || "1";
+
+    const playlist = document.getElementById("playlist");
+    const videoPlayer = document.getElementById("videoPlayer");
+    const videoTitle = document.getElementById("videoTitle");
+    const lessonNum = document.getElementById("lessonNum");
+
+    playlist.innerHTML = "";
+
+    if (!lessonsData[lessonId]) {
+        lessonNum.innerText = "Урок не найден";
+        videoTitle.innerText = "Такого урока нет";
+        return;
+    }
+
+    lessonNum.innerText = "Урок " + lessonId;
+
+    lessonsData[lessonId].forEach(function (video, index) {
+        const item = document.createElement("div");
+        item.className = "playlist-item px-5 py-4 border-b border-gray-100 cursor-pointer text-sm font-medium";
+        item.innerText = video.title;
+
+        item.addEventListener("click", function () {
+            videoPlayer.src = video.link;
+            videoTitle.innerText = video.title;
+            document.querySelectorAll(".playlist-item").forEach(function (el) {
+                el.classList.remove("active-lesson");
+            });
+            item.classList.add("active-lesson");
+        });
+
+        playlist.appendChild(item);
+
+        if (index === 0) {
+            item.click();
+        }
+    });
+});
+</script>
+
+<footer class="bg-black text-white py-10 mt-10">
+    <div class="max-w-7xl mx-auto px-4 text-center">
+        <div class="text-xl font-bold tracking-tighter mb-3">Abjad<span class="orange-accent">BOOKS</span></div>
+        <div class="text-[10px] text-zinc-600 uppercase tracking-[0.3em]">&copy; 2026 AbjadBOOKS</div>
+    </div>
+</footer>
+
+<script>
+    document.getElementById('menuBtn').addEventListener('click', function () {
+        document.getElementById('mobileMenu').classList.toggle('hidden');
+    });
+</script>
+</body>
+</html>

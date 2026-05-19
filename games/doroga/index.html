@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Дорога знаний</title>
+<style>
+:root {
+  --green:#38735d; --orange:#ff6600; --black:#111; --white:#fff;
+  --blue:#1d70ff; --red:#e3342f; --purple:#7e3ff2; --playergreen:#24a148;
+}
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html, body { width:100%; height:100%; overflow:hidden; background:var(--green); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; }
+body { display:flex; align-items:center; justify-content:center; }
+#app { position:relative; width:min(100vw, 520px, calc(100vh * 0.58)); height:100vh; max-height:980px; overflow:hidden; background:var(--green); box-shadow:0 0 40px rgba(0,0,0,.18); }
+.screen { position:absolute; inset:0; display:none; width:100%; height:100%; }
+.screen.active { display:flex; }
+.bg-white { background:white; }
+.center { align-items:center; justify-content:center; flex-direction:column; }
+button { font:inherit; cursor:pointer; border:none; }
+.hidden { display:none !important; }
+.rotate-warning { display:none; position:fixed; inset:0; z-index:9999; background:#111; color:#fff; text-align:center; align-items:center; justify-content:center; padding:30px; font-size:23px; font-weight:800; line-height:1.35; }
+@media (orientation:landscape) and (max-width:900px) and (pointer:coarse) { .rotate-warning { display:flex; } }
+
+.logo { width:78%; max-width:420px; object-fit:contain; opacity:0; animation:fadeIn 1.2s ease forwards; }
+.start-btn { position:absolute; right:28px; bottom:34px; background:var(--orange); color:#fff; padding:14px 34px; border-radius:10px; font-size:16px; font-weight:900; letter-spacing:2px; box-shadow:0 12px 26px rgba(0,0,0,.16); opacity:0; transform:translateY(18px); animation:rise .8s ease .7s forwards; }
+@keyframes fadeIn { to { opacity:1; } } @keyframes rise { to { opacity:1; transform:translateY(0); } }
+
+.mission-wrap { width:100%; height:100%; padding:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; }
+.info-card { width:100%; max-width:560px; background:rgba(255,255,255,.97); border-radius:24px; padding:20px; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,.13); }
+.title { font-size:clamp(28px,7vw,38px); font-weight:950; color:#111; text-align:center; line-height:1.05; }
+.subtitle { margin-top:12px; font-size:17px; line-height:1.45; font-weight:650; color:rgba(0,0,0,.62); text-align:center; }
+.board-preview { width:min(100%, 560px); aspect-ratio:1/1; object-fit:contain; background:#eee; border:3px solid rgba(255,102,0,.68); box-shadow:0 8px 22px rgba(0,0,0,.15); }
+.black-btn { background:#111; color:white; padding:15px 44px; border-radius:18px; font-size:18px; font-weight:900; letter-spacing:1px; box-shadow:0 8px 18px rgba(0,0,0,.14); }
+.orange-btn { background:var(--orange); color:white; padding:15px 42px; border-radius:18px; font-size:18px; font-weight:900; }
+
+.player-select { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; gap:24px; }
+.player-buttons { display:flex; gap:16px; }
+.player-count { width:76px; height:76px; border-radius:50%; background:white; color:#111; font-size:28px; font-weight:950; box-shadow:0 8px 18px rgba(0,0,0,.09); }
+.player-count.selected { background:orange; color:white; box-shadow:0 10px 22px rgba(0,0,0,.18); }
+
+.game-layout { width:100%; height:100%; display:flex; flex-direction:column; gap:10px; padding:10px 12px 12px; }
+.topbar { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px; background:rgba(255,255,255,.97); border-radius:22px; padding:12px 14px; box-shadow:0 8px 18px rgba(0,0,0,.12); }
+.top-label { font-size:14px; font-weight:700; color:rgba(0,0,0,.52); }
+.turn-name { font-size:25px; line-height:1.1; font-weight:950; }
+.reset-btn { width:112px; height:50px; border-radius:17px; background:#111; color:white; font-size:14px; font-weight:950; letter-spacing:.8px; }
+.board-viewport { position:relative; flex:1 1 auto; min-height:260px; overflow:hidden; border:3px solid rgba(255,102,0,.75); background:#e7e7e7; box-shadow:0 7px 18px rgba(0,0,0,.15); }
+.board-layer { position:absolute; left:0; top:0; width:100px; height:100px; transition:transform .38s ease; transform-origin:0 0; }
+.board-img { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; user-select:none; pointer-events:none; }
+.token { position:absolute; width:24px; height:24px; margin-left:-12px; margin-top:-12px; border-radius:50%; color:white; font-size:11px; font-weight:950; display:flex; align-items:center; justify-content:center; border:3px solid white; box-shadow:0 3px 8px rgba(0,0,0,.35); transition:left .42s ease, top .42s ease, transform .15s ease; z-index:10; }
+.token.jump { transform:scale(1.15) translateY(-8px); box-shadow:0 8px 14px rgba(0,0,0,.42); }
+.card-section { flex:0 0 auto; display:flex; flex-direction:column; gap:8px; }
+.card-title { text-align:center; color:#111; font-size:17px; font-weight:850; }
+.card-row { display:flex; gap:10px; }
+.pick-card { flex:1; height:84px; border-radius:18px; background:rgba(255,255,255,.98); border:2px solid rgba(255,153,0,.85); box-shadow:0 4px 12px rgba(0,0,0,.08); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:#111; }
+.pick-card .mark { color:orange; font-size:24px; font-weight:950; }
+.pick-card .name { font-size:16px; font-weight:950; }
+.pick-card .open { font-size:12px; font-weight:750; color:rgba(0,0,0,.48); }
+.pick-card:disabled { opacity:.55; cursor:default; }
+.players-row { flex:0 0 auto; display:flex; gap:8px; }
+.player-box { flex:1; min-width:0; background:rgba(255,255,255,.94); border:1px solid rgba(255,255,255,.8); border-radius:15px; padding:8px 4px; text-align:center; box-shadow:0 3px 10px rgba(0,0,0,.06); }
+.player-box.active { background:#ffe1a8; border:2px solid orange; }
+.player-dot { width:12px; height:12px; border-radius:50%; margin:0 auto 4px; }
+.player-name { font-size:13px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.player-pos { margin-top:2px; font-size:11px; font-weight:800; color:#666; white-space:nowrap; }
+
+.modal { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.34); z-index:1000; padding:22px; }
+.modal.active { display:flex; }
+.question-box { width:min(100%, 460px); max-height:92vh; overflow:auto; background:white; border-radius:26px; padding:22px; text-align:center; box-shadow:0 18px 45px rgba(0,0,0,.26); }
+.q-label { color:orange; font-size:12px; font-weight:950; letter-spacing:2px; }
+.moves-pill { display:inline-block; margin-top:12px; background:orange; color:white; padding:7px 16px; border-radius:999px; font-size:15px; font-weight:900; }
+.q-text { margin-top:15px; font-size:21px; line-height:1.22; font-weight:950; color:#111; }
+.answers { margin-top:14px; display:flex; flex-direction:column; gap:9px; }
+.answer-btn { width:100%; border-radius:15px; background:#fff3df; border:2px solid rgba(255,153,0,.65); color:#111; padding:12px 10px; font-size:18px; font-weight:850; line-height:1.22; }
+.answer-btn.correct { background:rgba(58, 196, 91, .28); border-color:#20a943; }
+.answer-btn.wrong { background:rgba(255, 63, 63, .28); border-color:#e3342f; }
+.answer-btn.dim { background:rgba(0,0,0,.06); border-color:rgba(0,0,0,.14); }
+
+.victory { width:100%; height:100%; padding:30px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; background:var(--green); }
+.trophy { font-size:90px; }
+.v-label { color:rgba(255,255,255,.7); font-size:24px; font-weight:800; }
+.v-name { color:white; font-size:42px; font-weight:950; text-align:center; }
+
+@media (max-height:760px) {
+  .game-layout { gap:7px; padding:8px 10px 10px; }
+  .topbar { padding:9px 12px; border-radius:18px; }
+  .turn-name { font-size:22px; } .reset-btn { height:44px; }
+  .pick-card { height:74px; } .card-title { font-size:15px; }
+  .player-box { padding:6px 3px; }
+}
+</style>
+</head>
+<body>
+<div class="rotate-warning">Поверните устройство вертикально.<br><br>Игра сделана строго в книжной раскладке.</div>
+<div id="app">
+  <section id="splash" class="screen active bg-white center">
+    <img id="logoImg" class="logo" src="Image.png" alt="Логотип">
+    <button class="start-btn" data-screen="mission">НАЧАТЬ</button>
+  </section>
+
+  <section id="mission" class="screen">
+    <div class="mission-wrap">
+      <div class="info-card"><div class="title">ЗАДАНИЕ</div><div class="subtitle">Отвечайте на вопросы, получайте ходы и продвигайтесь по дороге знаний к финишу. Перед началом посмотрите всю карту пути.</div></div>
+      <img class="board-preview board-src" src="board.png" alt="Игровое поле">
+      <button class="black-btn" data-screen="playerSelect">ДАЛЕЕ</button>
+    </div>
+  </section>
+
+  <section id="playerSelect" class="screen center">
+    <div class="player-select">
+      <div class="title">ДОРОГА ЗНАНИЙ</div>
+      <div class="subtitle" style="margin-top:0">Выберите количество игроков</div>
+      <div class="player-buttons">
+        <button class="player-count selected" data-count="2">2</button>
+        <button class="player-count" data-count="3">3</button>
+        <button class="player-count" data-count="4">4</button>
+      </div>
+      <button id="startGameBtn" class="black-btn">НАЧАТЬ ИГРУ</button>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="game-layout">
+      <div class="topbar"><div><div class="top-label">Сейчас ходит</div><div id="turnName" class="turn-name">Игрок 1</div></div><button id="resetBtn" class="reset-btn">ЗАНОВО</button></div>
+      <div id="boardViewport" class="board-viewport"><div id="boardLayer" class="board-layer"><img class="board-img board-src" src="board.png" alt="Поле"><div id="tokensLayer"></div></div></div>
+      <div class="card-section"><div class="card-title">Выберите карточку с вопросом</div><div id="cardsRow" class="card-row"></div></div>
+      <div id="playersRow" class="players-row"></div>
+    </div>
+  </section>
+
+  <section id="victory" class="screen"><div class="victory"><div class="trophy">🏆</div><div class="v-label">Победил</div><div id="winnerName" class="v-name">Игрок 1</div><button id="playAgainBtn" class="orange-btn">ИГРАТЬ СНОВА</button></div></section>
+</div>
+
+<div id="modal" class="modal"><div class="question-box"><div class="q-label">ВОПРОС</div><div id="movesPill" class="moves-pill">+1 ход</div><div id="questionText" class="q-text"></div><div id="answersBox" class="answers"></div></div></div>
+
+<script>
+const FINISH = 71;
+const COLORS = ["#1d70ff", "#e3342f", "#24a148", "#7e3ff2"];
+const QUESTIONS = [{"question": "Сколько столпов Ислама?", "answers": ["4", "5", "6", "7"], "correctAnswer": "5"}, {"question": "Какой из этих столпов требует поездки в Мекку?", "answers": ["Закят", "Намаз", "Хадж", "Пост"], "correctAnswer": "Хадж"}, {"question": "Что означает слово «Ислам»?", "answers": ["Справедливость", "Покорность", "Вера", "Закон"], "correctAnswer": "Покорность"}, {"question": "Сколько раз в день совершается обязательный намаз?", "answers": ["3", "4", "5", "6"], "correctAnswer": "5"}, {"question": "Что означает шахада?", "answers": ["Поститься в Рамадан", "Давать милостыню", "Свидетельство веры", "Совершать хадж"], "correctAnswer": "Свидетельство веры"}, {"question": "Где родился Пророк Мухаммад ﷺ?", "answers": ["Медина", "Таиф", "Мекка", "Шам"], "correctAnswer": "Мекка"}, {"question": "Как звали первую жену Пророка Мухаммада ﷺ?", "answers": ["Аиша", "Мария", "Хадиджа", "Фатима"], "correctAnswer": "Хадиджа"}, {"question": "Как называется переселение Пророка ﷺ в Медину?", "answers": ["Хиджра", "Хадж", "Закят", "Тальбия"], "correctAnswer": "Хиджра"}, {"question": "Кто был первым халифом после Пророка ﷺ?", "answers": ["Умар", "Усман", "Али", "Абу Бакр"], "correctAnswer": "Абу Бакр"}, {"question": "Как звали мать Пророка ﷺ?", "answers": ["Амина", "Халима", "Фатима", "Сафия"], "correctAnswer": "Амина"}, {"question": "Кто сопровождал Пророка ﷺ в хиджре?", "answers": ["Али", "Умар", "Абу Бакр", "Зубайр"], "correctAnswer": "Абу Бакр"}, {"question": "Сколько лет ниспосылался Коран?", "answers": ["10", "13", "20", "23"], "correctAnswer": "23"}, {"question": "В каком возрасте Пророк ﷺ получил первое откровение?", "answers": ["30", "35", "40", "45"], "correctAnswer": "40"}, {"question": "Где произошло первое откровение?", "answers": ["Пещера Хира", "Гора Синай", "Кааба", "Медина"], "correctAnswer": "Пещера Хира"}, {"question": "Сколько обязательных действий в омовении?", "answers": ["2", "3", "6", "5"], "correctAnswer": "6"}, {"question": "Что из перечисленного нарушает омовение?", "answers": ["Сон лёжа", "Сон сидя", "Зевота", "Дремота"], "correctAnswer": "Сон лёжа"}, {"question": "С какого возраста ребёнка учат совершать намаз?", "answers": ["5 лет", "7 лет", "9 лет", "10 лет"], "correctAnswer": "7 лет"}, {"question": "Какая из следующих жидкостей непригодна для омовения?", "answers": ["Дождевая вода", "Морская вода", "Сок дерева", "Родниковая вода"], "correctAnswer": "Сок дерева"}, {"question": "Сколько ракаатов в утреннем намазе?", "answers": ["2", "3", "4", "5"], "correctAnswer": "2"}, {"question": "Когда совершается вечерний “магриб” намаз?", "answers": ["На рассвете", "После заката", "В полдень", "После полудня"], "correctAnswer": "После заката"}, {"question": "Можно ли протереть кожаные носки вместо мытья ног?", "answers": ["Нет", "Да, если они надеты после омовения", "Во всех случаях", "Только в мечети"], "correctAnswer": "Да, если они надеты после омовения"}, {"question": "Что такое закят аль-фитр?", "answers": ["Обязательный пост", "Обязательная милостыня в праздничный день", "Жертвоприношение", "Молитва на праздник"], "correctAnswer": "Обязательная милостыня в праздничный день"}, {"question": "Какой хадис считается достоверным?", "answers": ["Сахих", "Хасан", "Даиф", "Мауду"], "correctAnswer": "Сахих"}, {"question": "Какой хадис считается слабым?", "answers": ["Сахих", "Хасан", "Даиф", "Мусальсаль"], "correctAnswer": "Даиф"}, {"question": "Из скольки частей состоит хадис?", "answers": ["2", "3", "4", "5"], "correctAnswer": "2"}, {"question": "Как называется цепочка передатчиков хадиса?", "answers": ["Матн", "Иснад", "Фикх", "Иджтихад"], "correctAnswer": "Иснад"}, {"question": "Что такое “матн” хадиса?", "answers": ["Цепочка передатчиков", "Комментарий к хадису", "Текст хадиса", "Заучивание хадиса"], "correctAnswer": "Текст хадиса"}, {"question": "Какой столп связан с месяцем Рамадан?", "answers": ["Намаз", "Закят", "Хадж", "Пост"], "correctAnswer": "Пост"}, {"question": "Какой из этих столпов совершается пять раз в день?", "answers": ["Хадж", "Намаз", "Закят", "Пост"], "correctAnswer": "Намаз"}, {"question": "Кто обязан совершить хадж?", "answers": ["Все мусульмане", "Те, у кого есть возможность", "Только мужчины", "Только имамы"], "correctAnswer": "Те, у кого есть возможность"}, {"question": "Какой столп нельзя выполнить за другого?", "answers": ["Хадж", "Раздача закята", "Намаз", "Все"], "correctAnswer": "Намаз"}, {"question": "Как звали отца Пророка ﷺ?", "answers": ["Абу Талиб", "Абдуллах", "Абдул-Мутталиб", "Хамза"], "correctAnswer": "Абдуллах"}, {"question": "Когда родился Пророк ﷺ?", "answers": ["571 г.", "622 г.", "600 г.", "580 г."], "correctAnswer": "571 г."}, {"question": "Сколько лет прожил Пророк ﷺ?", "answers": ["63", "60", "65", "70"], "correctAnswer": "63"}, {"question": "Где был похоронен Пророк ﷺ?", "answers": ["Медина", "Мекка", "Таиф", "Иерусалим"], "correctAnswer": "Медина"}, {"question": "Сколько детей было у Пророка ﷺ?", "answers": ["7", "5", "6", "8"], "correctAnswer": "7"}, {"question": "Как звали кормилицу Пророка ﷺ?", "answers": ["Халима ас-Саʻдия", "Амина бинт Вахб", "Фатима бинт Асад", "Аиша бинт Абу Бакр"], "correctAnswer": "Халима ас-Саʻдия"}, {"question": "В каком году произошла Хиджра (переселение)?", "answers": ["622", "610", "632", "600"], "correctAnswer": "622"}, {"question": "Как называлось племя Пророка ﷺ?", "answers": ["Курейш", "Ансар", "Аус", "Таглиб"], "correctAnswer": "Курейш"}, {"question": "Как звали деда Пророка ﷺ?", "answers": ["Абд аль-Мутталиб", "Абу Талиб", "Хашим", "Амр"], "correctAnswer": "Абд аль-Мутталиб"}, {"question": "Кто был сподвижником с прозвищем “Меч Аллаха”?", "answers": ["Халид ибн аль-Валид", "Али ибн Абу Талиб", "Умар ибн аль-Хаттаб", "Абу Убайда"], "correctAnswer": "Халид ибн аль-Валид"}, {"question": "Кто первым принял ислам из мужчин?", "answers": ["Абу Бакр", "Али", "Умар", "Усман"], "correctAnswer": "Абу Бакр"}, {"question": "Кто первой из женщин приняла ислам?", "answers": ["Хадиджа бинт Хувайлид", "Амина бинт Вахб", "Фатима", "Аиша"], "correctAnswer": "Хадиджа бинт Хувайлид"}, {"question": "В скольких сражениях участвовал Пророк ﷺ?", "answers": ["27", "10", "15", "20"], "correctAnswer": "27"}, {"question": "Как звали верблюдицу Пророка ﷺ?", "answers": ["Аль-Касва", "Аль-Бурак", "Нака", "Сахла"], "correctAnswer": "Аль-Касва"}, {"question": "Как называется последняя проповедь Пророка ﷺ?", "answers": ["Прощальная проповедь", "Проповедь в Ухуде", "Проповедь в Таифе", "Проповедь в Мекке"], "correctAnswer": "Прощальная проповедь"}, {"question": "Как звали дядю Пророка ﷺ, упомянутого в Коране?", "answers": ["Абу Лахаб", "Абу Талиб", "Хамза", "Аббас"], "correctAnswer": "Абу Лахаб"}, {"question": "Как называется мечеть, построенная рядом с домом Пророка ﷺ?", "answers": ["Аль-Масджид ан-Набави", "Аль-Харам", "Аль-Аксa", "Куба"], "correctAnswer": "Аль-Масджид ан-Набави"}, {"question": "Как назывался союз, в котором участвовал Пророк ﷺ до пророчества?", "answers": ["Хильф аль-Фудуль", "Дар ан-Надва", "Байат аль-Акба", "Худайбия"], "correctAnswer": "Хильф аль-Фудуль"}, {"question": "Какая сура была ниспослана последней?", "answers": ["Ан-Наср", "Аль-Фаляк", "Аль-Ихлас", "Аль-Каусар"], "correctAnswer": "Ан-Наср"}, {"question": "Сколько дочерей было у Пророка ﷺ?", "answers": ["4", "2", "3", "5"], "correctAnswer": "4"}, {"question": "Кто спал на месте Пророка в ночь Хиджры?", "answers": ["Али ибн Абу Талиб", "Абу Бакр", "Умар", "Усман"], "correctAnswer": "Али ибн Абу Талиб"}, {"question": "Сколько у Пророка ﷺ было дядей?", "answers": ["10", "7", "12", "8"], "correctAnswer": "10"}, {"question": "Как звали жену Пророка, которую он взял после Хадиджи?", "answers": ["Сауда бинт Зам’а", "Аиша бинт Абу Бакр", "Мария Аль-Кибтийя", "Джувейрия"], "correctAnswer": "Сауда бинт Зам’а"}, {"question": "Какая сура называется “Сура Посланника”?", "answers": ["Мухаммад", "Та-Ха", "Йа-Син", "Аль-Фатх"], "correctAnswer": "Мухаммад"}, {"question": "Как звали дочь Пророка, скончавшуюся после него?", "answers": ["Фатима", "Рукейя", "Зейнаб", "Умм Кульсум"], "correctAnswer": "Фатима"}, {"question": "Где произошла первая битва в истории мусульман?", "answers": ["Бадр", "Ухуд", "Табук", "Хунайн"], "correctAnswer": "Бадр"}, {"question": "В каком возрасте умер Пророк ﷺ?", "answers": ["60", "62", "63", "65"], "correctAnswer": "63"}, {"question": "Что из перечисленного нарушает омовение?", "answers": ["Громкий смех", "Исправление малой нужды", "Попадание нечистоты на тело", "Рвота"], "correctAnswer": "Исправление малой нужды"}, {"question": "Что такое хадис?", "answers": ["Аят из Корана", "Слова, действия и одобрения Пророка ﷺ", "Мнение ученого", "Дуа"], "correctAnswer": "Слова, действия и одобрения Пророка ﷺ"}, {"question": "Какой хадис считается «умму-с-сунна» (матерью сунны)?", "answers": ["Хадис Джибриля об Исламе, Имане и Ихсане", "Хадис «Деяния по намерениям»", "Хадис о запретности лжи", "Хадис о братстве мусульман"], "correctAnswer": "Хадис Джибриля об Исламе, Имане и Ихсане"}, {"question": "Какой столп Ислама совершается один раз в жизни?", "answers": ["Пост", "Закят", "Хадж", "Намаз"], "correctAnswer": "Хадж"}, {"question": "Какой ангел приносил откровение Пророкам и Посланникам?", "answers": ["Микаиль", "Джибриль", "Исрафиль", "Малик"], "correctAnswer": "Джибриль"}, {"question": "Сколько лет Пророк ﷺ прожил в Медине после хиджры?", "answers": ["5", "10", "13", "15"], "correctAnswer": "10"}, {"question": "Какую часть золота нужно отдать в качестве закята?", "answers": ["5%", "1%", "2,5%", "10%"], "correctAnswer": "2,5%"}, {"question": "Можно ли делать сухое омовение (тайаммум) при болезни?", "answers": ["Только в пустыне", "По желанию", "Если использование воды противопоказано", "Нет"], "correctAnswer": "Если использование воды противопоказано"}, {"question": "Что делать, если человек сомневается в количестве ракаатов?", "answers": ["Начать заново", "Продолжить намаз исходя из меньшего количества ракаатов", "Продолжить намаз не обращая внимания на сомнение."], "correctAnswer": "Продолжить намаз исходя из меньшего количества ракаатов"}, {"question": "Когда можно объединить два намаза?", "answers": ["Всегда", "В пути", "Только в Мекке"], "correctAnswer": "В пути"}, {"question": "Если у человека есть долг, влияет ли это на выплату закята?", "answers": ["Нет", "Да", "Только в Рамадан", "Только если долг большой"], "correctAnswer": "Нет"}, {"question": "Кто из сподвижников, да будет доволен ими Аллах, передал наибольшее количество хадисов?", "answers": ["Али", "Абу Хурайра", "Умар", "Айша"], "correctAnswer": "Абу Хурайра"}, {"question": "Какими мусульмане должны быть друг к другу, согласно хадису?", "answers": ["Завистливыми", "Сплоченными, как одно тело", "Как соседи", "Как конкуренты"], "correctAnswer": "Сплоченными, как одно тело"}, {"question": "Сколько сур в Коране?", "answers": ["114 сур", "100 сур", "110 сур", "120 сур"], "correctAnswer": "114 сур"}, {"question": "Какая сура называется «Умм аль-Китаб» (Мать Писания)?", "answers": ["Сура «Фатиха»", "Сура «Йасин»", "Сура «Аль-Бакара»", "Сура «Ихляс»"], "correctAnswer": "Сура «Фатиха»"}, {"question": "Какая сура начинается без басмалы?", "answers": ["Сура «ат-Тауба»", "Сура «ан-Нас»", "Сура «аль-Фаляк»", "Сура «аль-Каусар»"], "correctAnswer": "Сура «ат-Тауба»"}, {"question": "Какая сура заставила Пророка ﷺ поседеть?", "answers": ["Сура «Худ»", "Сура «аль-Ихляс»", "Сура «ан-Наср»", "Сура «аль-Маун»"], "correctAnswer": "Сура «Худ»"}, {"question": "Сколько раз в Коране упоминается Рай (аль-Джанна)?", "answers": ["139 раз", "70 раз", "99 раз", "150 раз"], "correctAnswer": "139 раз"}, {"question": "Почему Пророк ﷺ назвал Абу Бакра «ас-Сиддик»?", "answers": ["Потому что он всегда первым верил в его слова", "Потому что он был богатым", "Потому что он был храбрым", "Потому что он был родственником Пророка ﷺ"], "correctAnswer": "Потому что он всегда первым верил в его слова"}, {"question": "Куда совершили первую хиджру сподвижники?", "answers": ["В Эфиопию (Хабаша)", "В Медину", "В Таиф", "В Шам"], "correctAnswer": "В Эфиопию (Хабаша)"}, {"question": "Какой титул был у Усмана ибн Аффана?", "answers": ["«Зу-н-Нурайн» — обладатель двух светов", "«Амин аль-умма» — хранитель общины", "«Фарук» — различающий истину", "«Сайфуллах» — меч Аллаха"], "correctAnswer": "«Зу-н-Нурайн» — обладатель двух светов"}, {"question": "Какой сподвижник упомянут в Коране по имени?", "answers": ["Зайд ибн Хариса", "Абдуллах ибн Масуд", "Абу Зарр аль-Гифари", "Салман аль-Фариси"], "correctAnswer": "Зайд ибн Хариса"}, {"question": "Кто был муэдзином Пророка ﷺ?", "answers": ["Билал ибн Рабах", "Анас ибн Малик", "Абдуллах ибн Аббас", "Саад ибн Аби Ваккас"], "correctAnswer": "Билал ибн Рабах"}, {"question": "Какой самый длинный аят в Коране?", "answers": ["Аят о долге в суре «Аль-Бакара»", "Аят тронный (Аят аль-Курси)", "Последний аят суры «Аль-Бакара»", "Аят о закате"], "correctAnswer": "Аят о долге в суре «Аль-Бакара»"}, {"question": "Сколько земных поклонов (саджда) в Коране?", "answers": ["11", "10", "14", "9"], "correctAnswer": "14"}, {"question": "Какая сура равна третьей части Корана?", "answers": ["Сура «Аль-Ихляс»", "Сура «Аль-Бакара»", "Сура «Аль-Фатиха»", "Сура «Аль-Маида»"], "correctAnswer": "Сура «Аль-Ихляс»"}, {"question": "Какой аят является величайшим в Коране?", "answers": ["Аят аль-Курси (Аль-Бакара: 255)", "Последний аят суры «Аль-Бакара»", "Первый аят суры «Аль-Алак»", "Аят о Рамадане"], "correctAnswer": "Аят аль-Курси (Аль-Бакара: 255)"}, {"question": "Какая сура защищает от наказания в могиле?", "answers": ["Сура «Аль-Мульк»", "Сура «Аль-Инфитар»", "Сура «Аль-Бурудж»", "Сура «Аль-Фаджр»"], "correctAnswer": "Сура «Аль-Мульк»"}, {"question": "Сколько аятов в Коране?", "answers": ["6000", "7000", "5000", "6236"], "correctAnswer": "6236"}, {"question": "Сколько слов в Коране?", "answers": ["90 000", "79 000", "50 000", "100 000"], "correctAnswer": "79 000"}, {"question": "Кто был последней женой Пророка ﷺ?", "answers": ["Сафия", "Зайнаб бинт Джахш", "Маймуна бинт аль-Харис", "Хафса бинт Умар"], "correctAnswer": "Маймуна бинт аль-Харис"}, {"question": "Кому из пророков был ниспослан Забур?", "answers": ["Муса", "Ибрахим", "Дауд", "Сулейман"], "correctAnswer": "Дауд"}, {"question": "Как звали мусульманского полководца, который завоевал остров Сицилия?", "answers": ["Амр ибн аль-Ас", "Тарик ибн Зияд", "Асад ибн Фурат", "Саад ибн Аби Ваккас"], "correctAnswer": "Асад ибн Фурат"}, {"question": "Какой пророк упомянут в Коране под именем Зу-н-Нун?", "answers": ["Муса", "Юнус", "Иса", "Харун"], "correctAnswer": "Юнус"}, {"question": "В каком году началась хижра (мусульманское летоисчисление)?", "answers": ["610 год", "632 год", "622 год", "600 год"], "correctAnswer": "622 год"}, {"question": "Какой пророк постился несколько дней, чтобы Аллах даровал ему ребёнка?", "answers": ["Ибрахим", "Закария", "Нух", "Лут"], "correctAnswer": "Закария"}, {"question": "Кто был первым имамом, проводившим намаз с мусульманами в Медине?", "answers": ["Умар ибн аль-Хаттаб", "Али ибн Аби Талиб", "Мусаб ибн Умайр", "Абу Бакр"], "correctAnswer": "Мусаб ибн Умайр"}, {"question": "Кто получил прозвище «Сокол Курайшитов»?", "answers": ["Халид ибн аль-Валид", "Абдуллах ибн Зубайр", "Абдуррахман ибн Муавия", "Амр ибн аль-Ас"], "correctAnswer": "Абдуррахман ибн Муавия"}, {"question": "Кто построил Каабу?", "answers": ["Нух и его сын", "Дауд и Сулейман", "Исмаиль и его отец Ибрахим", "Муса и Харун"], "correctAnswer": "Исмаиль и его отец Ибрахим"}, {"question": "Когда была предписана закят аль-фитр?", "answers": ["В первый год хиджры", "Во второй год хиджры", "В третий год хиджры", "В четвертый год хиджры"], "correctAnswer": "Во второй год хиджры"}, {"question": "Какие из пяти молитв называются “две прохлады” (аль-бардайн)?", "answers": ["Фаджр и Иша", "Фаджр и Зухр", "Фаджр и Аср", "Магриб и Иша"], "correctAnswer": "Фаджр и Аср"}, {"question": "Какая сура завершается именами двух пророков?", "answers": ["Сура Аль-Фаджр", "Сура Аль-Аъля", "Сура Аль-Каф", "Сура Аль-Баййина"], "correctAnswer": "Сура Аль-Аъля"}, {"question": "Каково настоящее имя Абу Хурайры?", "answers": ["Абу Муса", "Абдуррахман ибн Сахр", "Саад ибн Абдурахман", "Зейд ибн Сабит"], "correctAnswer": "Абдуррахман ибн Сахр"}, {"question": "Какая сура начинается с названием фрукта?", "answers": ["Сура Ат-Тин", "Сура Аль-Бакара", "Сура Аль-Анкабут", "Сура Аль-Маида"], "correctAnswer": "Сура Ат-Тин"}, {"question": "Кто был первым, кто совершил хиджру в Эфиопию?", "answers": ["Абдуллах ибн Масуд", "Усман ибн Аффан", "Зейд ибн Хариса", "Али ибн Аби Талиб"], "correctAnswer": "Усман ибн Аффан"}, {"question": "Скольким молитвам равна одна молитва, совершенная в Мечети Аль-Акса?", "answers": ["100", "500", "1000", "50"], "correctAnswer": "500"}, {"question": "Скольким молитвам равна одна молитва, совершенная в Пророческой мечети?", "answers": ["500", "700", "1000", "2000"], "correctAnswer": "1000"}, {"question": "Кто был первым праведным халифом, названным «Амир аль-Му’минин» (повелитель верующих)?", "answers": ["Абу Бакр", "Умар ибн аль-Хаттаб", "Усман ибн Аффан", "Али ибн Аби Талиб"], "correctAnswer": "Умар ибн аль-Хаттаб"}, {"question": "Как звали командира мусульманской армии, павшего в битве при Муте?", "answers": ["Зайд ибн Хариса", "Осама ибн Зайд", "Халид ибн Валид", "Абу Убайда ибн аль-Джаррах"], "correctAnswer": "Осама ибн Зайд"}, {"question": "Какому сподвижнику дали прозвище «Побеждающий лев Аллаха»?", "answers": ["Хамза ибн Абдулмутталиб", "Халид ибн Валид", "Али ибн Абу Талиб", "Саад ибн Аби Ваккас"], "correctAnswer": "Али ибн Абу Талиб"}, {"question": "Кого Пророк ﷺ назвал «Амин аль-Умма» — «доверенный этой уммы»?", "answers": ["Абдуллах ибн Мас‘уд", "Абу Убайда ибн аль-Джаррах", "Саид ибн Зайд", "Биляль ибн Рабах"], "correctAnswer": "Абу Убайда ибн аль-Джаррах"}, {"question": "Какой была кунья (почётное имя) Зайнаб бинт Джахш — жены Пророка ﷺ?", "answers": ["Умм Хани", "Умм Хаким", "Умм Салама", "Умм Джамиль"], "correctAnswer": "Умм Хаким"}, {"question": "В какой день был создан Адам, мир ему?", "answers": ["Понедельник", "Четверг", "Пятница", "Воскресенье"], "correctAnswer": "Пятница"}, {"question": "Как звали предводителя, который хотел разрушить Каабу?", "answers": ["Абу Суфьян", "Анташ ибн Кайс", "Абраха", "Тубба аль-Ямани"], "correctAnswer": "Абраха"}, {"question": "В какой суре содержатся две земных поклона (саджда)?", "answers": ["Сура «Фуркан»", "Сура «Сад»", "Сура «Хадж»", "Сура «Аль-Кахф»"], "correctAnswer": "Сура «Хадж»"}, {"question": "В каком году хиджры состоялось Прощальное паломничество Пророка ﷺ?", "answers": ["В восьмом году", "В девятом", "В десятом", "В одиннадцатом"], "correctAnswer": "В десятом"}, {"question": "Из какого дерева делают сивак (щетку для очищения рта)?", "answers": ["Олива", "Акация", "Арак", "Финиковая пальма"], "correctAnswer": "Арак"}, {"question": "Как называется первая мечеть, построенная Амром ибн аль-Асом в Египте?", "answers": ["Мечеть Аль-Азхар", "Мечеть Аль-Амр", "Мечеть Аль-Фустат", "Мечеть Ан-Нур"], "correctAnswer": "Мечеть Аль-Фустат"}, {"question": "На какой месяц указывает выражение «Месяц Аллаха»?", "answers": ["Рамадан", "Шаабан", "Мухаррам", "Зуль-Каада"], "correctAnswer": "Мухаррам"}, {"question": "Кто такие «аль-хавариюн»?", "answers": ["Первые мухаджиры", "Сподвижники Мусы", "Ученики Исы ибн Марьям", "Асхабы аль-Кахф"], "correctAnswer": "Ученики Исы ибн Марьям"}, {"question": "Какой месяц называют «благословенным» в Исламе?", "answers": ["Шаабан", "Рамадан", "Зуль-Хиджа", "Раджаб"], "correctAnswer": "Рамадан"}, {"question": "Какой город является самым любимым для Аллаха?", "answers": ["Медина", "Джидда", "Мекка", "Иерусалим"], "correctAnswer": "Мекка"}, {"question": "Почему 18-й год хиджры называется «Годом Пепла»?", "answers": ["Из-за чумы", "Из-за большого землетрясения", "Из-за войны", "Из-за засухи и голода в Хиджазе"], "correctAnswer": "Из-за засухи и голода в Хиджазе"}, {"question": "В каком году по хиджре был заключён договор аль-Худайбия?", "answers": ["В 5-м году", "В 6-м году", "В 8-м году", "В 10-м году"], "correctAnswer": "В 6-м году"}, {"question": "На скольких вариантах чтения был ниспослан Коран?", "answers": ["Пять", "Семь", "Девять", "Десять"], "correctAnswer": "Семь"}, {"question": "Сколько минаретов у Заповедной мечети (аль-Масджид аль-Харам)?", "answers": ["Пять", "Семь", "Девять", "Одиннадцать"], "correctAnswer": "Семь"}, {"question": "Какого пророка Аллах послал к народу ‘Ад?", "answers": ["Салих (мир ему)", "Худ (мир ему)", "Шуаиб (мир ему)", "Лут (мир ему)"], "correctAnswer": "Худ (мир ему)"}, {"question": "В чём заключалось чудо пророка Салиха, мир ему?", "answers": ["Потоп", "Посох, ставший змеёй", "Верблюдица", "Разделение моря"], "correctAnswer": "Верблюдица"}, {"question": "Какого пророка (мир ему) бросили в огонь?", "answers": ["Муса", "Ибрахим", "Нух", "Лут"], "correctAnswer": "Ибрахим"}, {"question": "Кто из пророков (мир ему) сразил Джалута (Голиафа)?", "answers": ["Юша ибн Нун", "Дауд", "Сулейман", "Муса"], "correctAnswer": "Дауд"}, {"question": "Какой пророк (мир ему) в Коране назван «Зуль-Нун» (обладатель кита)?", "answers": ["Юнус", "Лут", "Муса", "Иса"], "correctAnswer": "Юнус"}, {"question": "Какой пророк (мир ему) был спасён от жертвоприношения и заменён барашком?", "answers": ["Исхак", "Исмаил", "Якуб", "Дауд"], "correctAnswer": "Исмаил"}, {"question": "Какой сподвижник собрал Коран в единую книгу?", "answers": ["Абу Бакр ас-Сиддик", "Умар ибн аль-Хаттаб", "Усман ибн Аффан", "Али ибн Абу Талиб"], "correctAnswer": "Усман ибн Аффан"}, {"question": "В какой день был сотворён пророк Адам, мир ему?", "answers": ["В понедельник", "В пятницу", "В субботу", "В воскресенье"], "correctAnswer": "В пятницу"}, {"question": "Какого сподвижника пророк, мир ему, отправил к царю Кисре?", "answers": ["Амр ибн аль-Ас", "Абдуллах ибн Хузафа ас-Сахми", "Зайд ибн Хариса", "Джабир ибн Абдуллах"], "correctAnswer": "Абдуллах ибн Хузафа ас-Сахми"}, {"question": "Сколько лет пророк Нух призывал свой народ к вере?", "answers": ["120 лет", "500 лет", "950 лет", "1000 лет"], "correctAnswer": "950 лет"}, {"question": "Какого пророка проглотил кит?", "answers": ["Муса", "Юнус", "Ибрахим", "Иса"], "correctAnswer": "Юнус"}, {"question": "От какого пророка происходят арабы?", "answers": ["Исхак", "Якуб", "Исмаил", "Лут"], "correctAnswer": "Исмаил"}, {"question": "Какой пророк обладал таким царством, какого не будет больше ни у кого?", "answers": ["Сулейман", "Дауд", "Юсуф", "Ибрахим"], "correctAnswer": "Сулейман"}, {"question": "Кто является последним из пророков и посланников?", "answers": ["Иса", "Муса", "Мухаммад", "Юнус"], "correctAnswer": "Мухаммад"}, {"question": "Когда было установлено обязательное соблюдение поста в Рамадан?", "answers": ["В первом году хиджры", "Во втором году хиджры", "В пятом году хиджры", "В десятом году хиджры"], "correctAnswer": "Во втором году хиджры"}, {"question": "Сколько Рамаданов постился пророк Мухаммад, мир ему?", "answers": ["7", "8", "9", "10"], "correctAnswer": "9"}, {"question": "Как называется месяц, который предшествует месяцу Рамадан?", "answers": ["Шавваль", "Раджаб", "Джумадаль-уля", "Шаабан"], "correctAnswer": "Шаабан"}, {"question": "Какой сподвижник удостоился приветствия от ангелов?", "answers": ["Абдуллах ибн Масуд", "Анас ибн Малик", "Имран ибн Хусайн", "Абу Убайда ибн аль-Джаррах"], "correctAnswer": "Имран ибн Хусайн"}, {"question": "Кто считается имамом чтецов Корана среди сподвижников?", "answers": ["Зайд ибн Сабит", "Абдуллах ибн Масуд", "Абу Муса аль-Ашари", "Му‘аз ибн Джабаль"], "correctAnswer": "Му‘аз ибн Джабаль"}, {"question": "Сколько раз Аллах поклялся Самим Собой в Священном Коране?", "answers": ["Пять", "Шесть", "Семь", "Девять"], "correctAnswer": "Семь"}];
+const POINTS = [{"x": 0.497, "y": 0.922}, {"x": 0.4597, "y": 0.9074}, {"x": 0.434, "y": 0.8727}, {"x": 0.3999, "y": 0.8381}, {"x": 0.3505, "y": 0.8283}, {"x": 0.3012, "y": 0.8295}, {"x": 0.2489, "y": 0.8212}, {"x": 0.1966, "y": 0.8083}, {"x": 0.1602, "y": 0.7865}, {"x": 0.1282, "y": 0.7609}, {"x": 0.1094, "y": 0.7228}, {"x": 0.1063, "y": 0.6685}, {"x": 0.1274, "y": 0.6232}, {"x": 0.1712, "y": 0.5874}, {"x": 0.2252, "y": 0.5718}, {"x": 0.2877, "y": 0.564}, {"x": 0.3246, "y": 0.5999}, {"x": 0.3425, "y": 0.6373}, {"x": 0.3837, "y": 0.6622}, {"x": 0.4312, "y": 0.6761}, {"x": 0.4753, "y": 0.6847}, {"x": 0.5269, "y": 0.6969}, {"x": 0.5723, "y": 0.7047}, {"x": 0.6224, "y": 0.7125}, {"x": 0.6737, "y": 0.7164}, {"x": 0.7286, "y": 0.7159}, {"x": 0.7804, "y": 0.7096}, {"x": 0.8305, "y": 0.7008}, {"x": 0.8639, "y": 0.6759}, {"x": 0.9043, "y": 0.6417}, {"x": 0.884, "y": 0.605}, {"x": 0.8532, "y": 0.5738}, {"x": 0.817, "y": 0.5455}, {"x": 0.7709, "y": 0.5252}, {"x": 0.724, "y": 0.5071}, {"x": 0.6786, "y": 0.4917}, {"x": 0.6329, "y": 0.4805}, {"x": 0.5796, "y": 0.4746}, {"x": 0.53, "y": 0.4657}, {"x": 0.4695, "y": 0.4653}, {"x": 0.3994, "y": 0.4787}, {"x": 0.3542, "y": 0.489}, {"x": 0.3002, "y": 0.4853}, {"x": 0.2477, "y": 0.4746}, {"x": 0.1974, "y": 0.4533}, {"x": 0.1558, "y": 0.4272}, {"x": 0.128, "y": 0.3989}, {"x": 0.1033, "y": 0.3635}, {"x": 0.0862, "y": 0.3227}, {"x": 0.0965, "y": 0.2731}, {"x": 0.13, "y": 0.24}, {"x": 0.1776, "y": 0.2137}, {"x": 0.2316, "y": 0.1957}, {"x": 0.2829, "y": 0.1893}, {"x": 0.3334, "y": 0.1859}, {"x": 0.383, "y": 0.1859}, {"x": 0.4275, "y": 0.2069}, {"x": 0.4707, "y": 0.2362}, {"x": 0.52, "y": 0.2681}, {"x": 0.5449, "y": 0.3026}, {"x": 0.5887, "y": 0.3415}, {"x": 0.6336, "y": 0.3715}, {"x": 0.6876, "y": 0.394}, {"x": 0.7499, "y": 0.4101}, {"x": 0.8036, "y": 0.4155}, {"x": 0.8564, "y": 0.4165}, {"x": 0.906, "y": 0.4057}, {"x": 0.8991, "y": 0.3578}, {"x": 0.861, "y": 0.3109}, {"x": 0.8095, "y": 0.2931}, {"x": 0.763, "y": 0.2727}, {"x": 0.7168, "y": 0.2523}];
+let state = { selectedPlayerCount:2, players:[], currentPlayerIndex:0, deck:[], visibleCards:[], selectedCard:null, selectedAnswer:null, isMoving:false, jumpingIndex:null, used:new Set(), recentStarters:[], cameraFocusPosition:0, cameraRange:null };
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function showScreen(id) { $$('.screen').forEach(s => s.classList.remove('active')); $('#' + id).classList.add('active'); if(id === 'game') setTimeout(layoutBoard, 30); }
+function shuffle(arr) { const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function questionKey(t) { return String(t).toLowerCase().replaceAll('ё','е').trim(); }
+function uniqueQuestions(items) { const seen=new Set(), out=[]; for(const q of items){ const k=questionKey(q.question); if(!seen.has(k)){ seen.add(k); out.push(q); } } return out; }
+function makeDeck() { let deck=shuffle(uniqueQuestions(QUESTIONS)); const recent=new Set(state.recentStarters.map(questionKey)); if(recent.size) { const fresh=shuffle(deck.filter(q=>!recent.has(questionKey(q.question)))); const old=shuffle(deck.filter(q=>recent.has(questionKey(q.question)))); deck=[...fresh,...old]; } return deck; }
+function refreshVisibleCards() { while(state.visibleCards.length < 3 && state.deck.length) { const card=state.deck.shift(); const key=questionKey(card.question); if(state.used.has(key)) continue; state.used.add(key); state.visibleCards.push({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random()), card, moves: 1 + Math.floor(Math.random()*7) }); } renderCards(); }
+
+let audioCtx = null;
+function getAudioCtx() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  } catch(e) { return null; }
+}
+function playSoftTone(freq=440, dur=.055, vol=.018) {
+  const ac = getAudioCtx();
+  if (!ac) return;
+  const o = ac.createOscillator();
+  const g = ac.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(freq, ac.currentTime);
+  g.gain.setValueAtTime(0.0001, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(vol, ac.currentTime + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+  o.connect(g);
+  g.connect(ac.destination);
+  o.start();
+  o.stop(ac.currentTime + dur + 0.01);
+}
+function buttonSound() { playSoftTone(420, .045, .012); }
+function stepSound() { playSoftTone(560, .055, .014); }
+function playSoftSweep(from=170, to=95, dur=.20, vol=.020) {
+  const ac = getAudioCtx();
+  if (!ac) return;
+  const o = ac.createOscillator();
+  const g = ac.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(from, ac.currentTime);
+  o.frequency.exponentialRampToValueAtTime(to, ac.currentTime + dur);
+  g.gain.setValueAtTime(0.0001, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(vol, ac.currentTime + 0.018);
+  g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+  o.connect(g);
+  g.connect(ac.destination);
+  o.start();
+  o.stop(ac.currentTime + dur + 0.02);
+}
+function wrongSound() {
+  // Звук ошибки: короткий низкий двойной сигнал, явно отличается от клика и шага.
+  const ac = getAudioCtx();
+  if (!ac) return;
+
+  function beep(delay, freq, dur) {
+    const start = ac.currentTime + delay;
+
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    const filter = ac.createBiquadFilter();
+
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(freq, start);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(420, start);
+
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(0.055, start + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ac.destination);
+
+    osc.start(start);
+    osc.stop(start + dur + 0.02);
+  }
+
+  beep(0.00, 155, 0.11);
+  beep(0.16, 120, 0.13);
+}
+
+$$('[data-screen]').forEach(b => b.addEventListener('click', () => { buttonSound(); showScreen(b.dataset.screen); }));
+$$('.player-count').forEach(b => b.addEventListener('click', () => { buttonSound(); state.selectedPlayerCount = Number(b.dataset.count); $$('.player-count').forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); }));
+$('#startGameBtn').addEventListener('click', startGame);
+$('#resetBtn').addEventListener('click', () => { buttonSound(); resetToPlayerSelect(); });
+$('#playAgainBtn').addEventListener('click', () => { buttonSound(); showScreen('playerSelect'); });
+window.addEventListener('resize', () => { if($('#game').classList.contains('active')) layoutBoard(); });
+
+function startGame() {
+  buttonSound();
+  state.players = Array.from({length:state.selectedPlayerCount}, (_,i)=>({ name:`Игрок ${i+1}`, color:COLORS[i], position:0 }));
+  state.currentPlayerIndex=0; state.deck=makeDeck(); state.visibleCards=[]; state.selectedCard=null; state.selectedAnswer=null; state.isMoving=false; state.jumpingIndex=null; state.used=new Set(); state.cameraFocusPosition=0; state.cameraRange={from:0,to:Math.min(7, FINISH)};
+  refreshVisibleCards(); state.recentStarters.push(...state.visibleCards.map(v=>v.card.question)); if(state.recentStarters.length>18) state.recentStarters=state.recentStarters.slice(-18);
+  renderAll(); showScreen('game');
+}
+function resetToPlayerSelect() { state.players=[]; state.visibleCards=[]; state.selectedCard=null; state.isMoving=false; state.cameraRange=null; $('#modal').classList.remove('active'); showScreen('playerSelect'); }
+
+function renderAll() { renderTurn(); renderPlayers(); renderCards(); renderTokens(); layoutBoard(); }
+function renderTurn() { const p=state.players[state.currentPlayerIndex]; $('#turnName').textContent = p ? p.name : ''; $('#turnName').style.color = p ? p.color : '#111'; }
+function renderPlayers() { const row=$('#playersRow'); row.innerHTML=''; state.players.forEach((p,i)=>{ const el=document.createElement('div'); el.className='player-box'+(i===state.currentPlayerIndex?' active':''); el.innerHTML=`<div class="player-dot" style="background:${p.color}"></div><div class="player-name">${p.name}</div><div class="player-pos">Клетка ${p.position}</div>`; row.appendChild(el); }); }
+function renderCards() { const row=$('#cardsRow'); row.innerHTML=''; state.visibleCards.forEach(item=>{ const b=document.createElement('button'); b.className='pick-card'; b.disabled=state.isMoving; b.innerHTML='<div class="mark">?</div><div class="name">Карточка</div><div class="open">Открыть</div>'; b.addEventListener('click',()=>openQuestion(item)); row.appendChild(b); }); }
+function renderTokens() { const layer=$('#tokensLayer'); layer.innerHTML=''; state.players.forEach((p,i)=>{ const t=document.createElement('div'); t.className='token'+(state.jumpingIndex===i?' jump':''); t.id='token-'+i; t.textContent=String(i+1); t.style.background=p.color; layer.appendChild(t); }); positionTokens(); }
+
+function openQuestion(item) { if(state.isMoving) return; buttonSound(); state.selectedCard=item; state.selectedAnswer=null; $('#questionText').textContent=item.card.question; $('#movesPill').textContent=`За правильный ответ: +${item.moves} хода`; const box=$('#answersBox'); box.innerHTML=''; shuffle(item.card.answers).forEach(ans=>{ const b=document.createElement('button'); b.className='answer-btn'; b.textContent=ans; b.addEventListener('click',()=>answerQuestion(ans)); box.appendChild(b); }); $('#modal').classList.add('active'); }
+async function answerQuestion(answer) {
+  const item=state.selectedCard;
+  if(!item || state.selectedAnswer) return;
+  // При выборе ответа звук кнопки не проигрываем, чтобы неправильный ответ не раздражал.
+  state.selectedAnswer=answer;
+  const correct=item.card.correctAnswer;
+  $$('#answersBox .answer-btn').forEach(b=>{
+    if(b.textContent===correct) b.classList.add('correct');
+    else if(b.textContent===answer) b.classList.add('wrong');
+    else b.classList.add('dim');
+    b.disabled=true;
+  });
+  state.visibleCards=state.visibleCards.filter(v=>v.id!==item.id);
+  if(answer===correct) {
+    const p = state.players[state.currentPlayerIndex];
+    if (p) {
+      state.cameraRange = { from:p.position, to:Math.min(p.position + item.moves, FINISH) };
+      layoutBoard();
+    }
+    await sleep(260);
+    $('#modal').classList.remove('active');
+    state.selectedCard=null;
+    state.selectedAnswer=null;
+    state.isMoving=true;
+    renderCards();
+    await movePlayerStepByStep(state.currentPlayerIndex, item.moves);
+  } else {
+    wrongSound();
+    await sleep(950);
+    $('#modal').classList.remove('active');
+    state.selectedCard=null;
+    state.selectedAnswer=null;
+    refreshVisibleCards();
+    nextPlayer();
+  }
+}
+async function movePlayerStepByStep(playerIndex, steps) { for(let s=0;s<steps;s++) { const p=state.players[playerIndex]; if(!p || p.position>=FINISH) break; stepSound(); state.jumpingIndex=playerIndex; p.position=Math.min(p.position+1, FINISH); renderPlayers(); positionTokens(); markJump(); await sleep(470); state.jumpingIndex=null; markJump(); await sleep(60); if(p.position>=FINISH) break; } finishMove(playerIndex); }
+async function finishMove(playerIndex) { const p=state.players[playerIndex]; if(p.position===FINISH) { await sleep(350); $('#winnerName').textContent=p.name; showScreen('victory'); state.isMoving=false; return; } refreshVisibleCards(); await sleep(650); state.isMoving=false; nextPlayer(); }
+function nextPlayer() {
+  state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+  const p = state.players[state.currentPlayerIndex];
+  state.cameraFocusPosition = p ? p.position : 0;
+  // До открытия карточки игрок может получить максимум 7 ходов.
+  // Поэтому камера охватывает фишку и ближайшие 7 клеток вперёд.
+  state.cameraRange = p ? { from:p.position, to:Math.min(p.position + 7, FINISH) } : null;
+  renderTurn();
+  renderPlayers();
+  renderCards();
+  layoutBoard();
+}
+
+function pointForPosition(pos) { return POINTS[Math.max(0, Math.min(FINISH, pos))] || POINTS[0]; }
+function samePositionOffset(playerIndex, boardSide) { const pos=state.players[playerIndex].position; const same=state.players.map((p,i)=>p.position===pos?i:null).filter(i=>i!==null); const slot=same.indexOf(playerIndex); const layouts=[[[0,0]],[[-.85,0],[.85,0]],[[0,-.85],[-.85,.70],[.85,.70]],[[-.75,-.75],[.75,-.75],[-.75,.75],[.75,.75]]]; const pair=layouts[Math.min(Math.max(same.length,1),4)-1][slot] || [0,0]; return { x:pair[0]/100*boardSide, y:pair[1]/100*boardSide }; }
+function currentCameraRange() {
+  if (state.cameraRange) return state.cameraRange;
+  const cur = Math.max(0, Math.min(FINISH, state.cameraFocusPosition));
+  return { from:cur, to:Math.min(cur + 7, FINISH) };
+}
+function rangeBounds(from, to) {
+  const a = Math.max(0, Math.min(FINISH, Math.min(from, to)));
+  const b = Math.max(0, Math.min(FINISH, Math.max(from, to)));
+  let minX=1, maxX=0, minY=1, maxY=0;
+  for(let i=a;i<=b;i++) {
+    const p = pointForPosition(i);
+    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+  }
+  return { minX, maxX, minY, maxY, cx:(minX+maxX)/2, cy:(minY+maxY)/2, w:Math.max(.01,maxX-minX), h:Math.max(.01,maxY-minY) };
+}
+function boardSideForRange(vw, vh) {
+  const base = Math.max(vw, vh) * 1.45;
+  const range = currentCameraRange();
+  const b = rangeBounds(range.from, range.to);
+  const pad = 54;
+  const fitW = (vw - pad * 2) / b.w;
+  const fitH = (vh - pad * 2) / b.h;
+  const fitted = Math.min(base, fitW, fitH);
+  const minSide = Math.max(vw, vh) * 1.06;
+  return Math.max(minSide, fitted);
+}
+function cameraOffset(boardSide, vw, vh) {
+  const range = currentCameraRange();
+  const b = rangeBounds(range.from, range.to);
+
+  // Камера держит не одну точку, а весь возможный/фактический отрезок хода.
+  // Поэтому фишка не должна уходить за край во время прыжков.
+  const fx = b.cx * boardSide;
+  const fy = b.cy * boardSide;
+
+  let x = vw / 2 - fx;
+  let y = vh / 2 - fy;
+
+  const minX = vw - boardSide;
+  const minY = vh - boardSide;
+  x = Math.min(0, Math.max(minX, x));
+  y = Math.min(0, Math.max(minY, y));
+  return { x, y };
+}
+function layoutBoard() {
+  const vp=$('#boardViewport');
+  if(!vp) return;
+  const rect=vp.getBoundingClientRect();
+  const boardSide=boardSideForRange(rect.width, rect.height);
+  const offset=cameraOffset(boardSide, rect.width, rect.height);
+  const layer=$('#boardLayer');
+  layer.style.width=boardSide+'px';
+  layer.style.height=boardSide+'px';
+  layer.style.transform=`translate(${offset.x}px, ${offset.y}px)`;
+  positionTokens();
+}
+function positionTokens() { const layer=$('#boardLayer'); if(!layer) return; const boardSide=parseFloat(layer.style.width)||layer.getBoundingClientRect().width||500; state.players.forEach((p,i)=>{ const token=$('#token-'+i); if(!token) return; const pt=pointForPosition(p.position); const off=samePositionOffset(i, boardSide); token.style.left=(pt.x*boardSide+off.x)+'px'; token.style.top=(pt.y*boardSide+off.y)+'px'; }); }
+function markJump() { state.players.forEach((_,i)=>{ const t=$('#token-'+i); if(t) t.classList.toggle('jump', state.jumpingIndex===i); }); }
+
+function imageFallback(img, names) { let n=0; img.addEventListener('error',()=>{ n++; if(n<names.length) img.src=names[n]; else { img.style.background='#ddd'; img.alt='Файл изображения не найден'; } }); img.src=names[0]; }
+imageFallback($('#logoImg'), ['Image.png','Image.jpg','image.png','image.jpg','logo.png']);
+$$('.board-src').forEach(img=>imageFallback(img, ['board.png','board.jpg','Board.png','Board.jpg','поле.png']));
+</script>
+</body>
+</html>
